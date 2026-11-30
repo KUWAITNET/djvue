@@ -4,7 +4,7 @@
                      tag="div" class="form-group">
     {% if field.label %}
         <label {% if style.hide_label %}class="sr-only"{% endif %}>
-            {{ field.label }}
+            <span v-pre>{{ field.label }}</span>
         </label>
     {% endif %}
 
@@ -16,12 +16,13 @@
               v-model="form.{{ field.name }}"
               :class="{'is-invalid': touched && invalid, 'is-valid': touched && valid && form.{{ field.name }}}"
 
-    >
-      {% if field.value %}{{ field.value }}{% endif %}
-  </textarea>
+    >{% comment %}
+      No inline value: v-model owns it, and Vue would compile server text here
+      (template injection). Initial values come from the Vue data().
+    {% endcomment %}</textarea>
   <span class="help-block text-danger" v-for="error in errors" :key="error">{( error )}</span>
 
     {% if field.help_text %}
-        <span class="help-block">{{ field.help_text|safe }}</span>
+        <span class="help-block" v-pre>{{ field.help_text|safe }}</span>
     {% endif %}
 </validation-provider>

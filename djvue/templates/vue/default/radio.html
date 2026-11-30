@@ -8,7 +8,7 @@
                      tag="div" class="form-group">
     {% if field.label %}
         <label {% if style.hide_label %}class="sr-only"{% endif %}>
-            {{ field.label }}
+            <span v-pre>{{ field.label }}</span>
         </label>
     {% endif %}
 
@@ -36,7 +36,7 @@
                            {% if field.required %}required{% endif %}
                            v-model="form.{{ field.name }}"
                     >
-                    {{ text }}
+                    <span v-pre>{{ text }}</span>
                 </label>
             {% endfor %}
         </div>
@@ -66,7 +66,7 @@
                            {% if field.required %}required{% endif %}
                            v-model="form.{{ field.name }}"
                     >
-                    {{ text }}
+                    <span v-pre>{{ text }}</span>
                 </label>
             </div>
         {% endfor %}
@@ -75,6 +75,6 @@
     <span class="help-block text-danger" v-for="error in errors" :key="error">{( error )}</span>
 
     {% if field.help_text %}
-        <span class="help-block">{{ field.help_text|safe }}</span>
+        <span class="help-block" v-pre>{{ field.help_text|safe }}</span>
     {% endif %}
 </validation-provider>

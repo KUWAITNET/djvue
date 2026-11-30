@@ -5,7 +5,7 @@
                      v-slot="{ errors }"
                      tag="div" class="form-group">
     {% if field.label %}
-        <label {% if style.hide_label %}class="sr-only"{% endif %}>{{ field.label }}</label>
+        <label {% if style.hide_label %}class="sr-only"{% endif %}><span v-pre>{{ field.label }}</span></label>
     {% endif %}
 
     {% if style.inline %}
@@ -19,7 +19,7 @@
                            v-model="form.{{ field.name }}"
                            {% if key|as_string in field.value|as_list_of_strings %}checked{% endif %}
                     >
-                    {{ text }}
+                    <span v-pre>{{ text }}</span>
                 </label>
             {% endfor %}
         </div>
@@ -34,7 +34,7 @@
                            v-model="form.{{ field.name }}"
                            {% if key|as_string in field.value|as_list_of_strings %}checked{% endif %}
                     >
-                    {{ text }}
+                    <span v-pre>{{ text }}</span>
                 </label>
             </div>
         {% endfor %}
@@ -43,7 +43,7 @@
     <span class="help-block text-danger" v-for="error in errors" :key="error">{( error )}</span>
 
     {% if field.help_text %}
-        <span class="help-block">{{ field.help_text|safe }}</span>
+        <span class="help-block" v-pre>{{ field.help_text|safe }}</span>
     {% endif %}
 
 </validation-provider>

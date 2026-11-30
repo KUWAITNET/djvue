@@ -4,7 +4,7 @@
                      tag="div" class="form-group">
     {% if field.label %}
         <label class="col-sm-2 control-label {% if style.hide_label %}sr-only{% endif %}">
-            {{ field.label }}
+            <span v-pre>{{ field.label }}</span>
         </label>
     {% endif %}
     <div class="col-sm-10">
@@ -20,7 +20,7 @@
         <span class="help-block text-danger" v-for="error in errors" :key="error">{( error )}</span>
 
         {% if field.help_text %}
-            <span class="help-block">{{ field.help_text|safe }}</span>
+            <span class="help-block" v-pre>{{ field.help_text|safe }}</span>
         {% endif %}
     </div>
 </validation-provider>

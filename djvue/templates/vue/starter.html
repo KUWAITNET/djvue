@@ -1,7 +1,8 @@
 {% load static i18n %}
 
+{% url "djvue:file_upload" as djvue_upload_url %}
 <script>
-    let uploadURL = '{% url "djvue:file_upload" %}'
+    let uploadURL = '{{ djvue_upload_url|escapejs }}'
 </script>
 <script src="{% static 'vue/js/vue.js' %}"></script>
 <script src="{% static 'vue/js/vee-validate.full.js' %}"></script>
@@ -12,14 +13,14 @@
     Vue.component("validation-provider", VeeValidate.ValidationProvider)
     Vue.component("validation-observer", VeeValidate.ValidationObserver)
 
-    VeeValidate.localize({{ vv_locale|safe }})
-    VeeValidate.localize('{{ vv_language }}')
+    {% if vv_locale_json %}VeeValidate.localize({{ vv_locale_json }}){% endif %}
+    VeeValidate.localize('{{ vv_language|default_if_none:""|escapejs }}')
     VeeValidate.extend("password", {
       params: ["target"],
       validate(value, {target}) {
         return value === target
       },
-      message: '{% trans "Password confirmation does not match" %}',
+      message: '{% filter escapejs %}{% trans "Password confirmation does not match" %}{% endfilter %}',
     })
 
     axios.defaults.xsrfCookieName = 'csrftoken'

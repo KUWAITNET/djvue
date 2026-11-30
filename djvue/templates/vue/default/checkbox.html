@@ -11,13 +11,13 @@
                    {% if field.required %}required{% endif %}
                    v-model="form.{{ field.name }}"
             >
-            {% if field.label %}{{ field.label }}{% endif %}
+            {% if field.label %}<span v-pre>{{ field.label }}</span>{% endif %}
         </label>
     </div>
 
     <span class="help-block text-danger" v-for="error in errors" :key="error">{( error )}</span>
 
     {% if field.help_text %}
-        <span class="help-block">{{ field.help_text|safe }}</span>
+        <span class="help-block" v-pre>{{ field.help_text|safe }}</span>
     {% endif %}
 </validation-provider>

@@ -1,5 +1,8 @@
+import json
+
 from django import template
 from django.utils.module_loading import import_string
+from django.utils.safestring import mark_safe
 from django.utils.translation import get_language
 
 from rest_framework.renderers import HTMLFormRenderer
@@ -7,6 +10,19 @@ from rest_framework.renderers import HTMLFormRenderer
 from djvue.defaults import VV_LOCALE_PATH
 
 register = template.Library()
+
+# Same escaping as Django's json_script: makes JSON safe to embed in <script>.
+_JSON_SCRIPT_ESCAPES = {
+    ord(">"): "\\u003E",
+    ord("<"): "\\u003C",
+    ord("&"): "\\u0026",
+    ord(" "): "\\u2028",
+    ord(" "): "\\u2029",
+}
+
+
+def _js_json(value):
+    return mark_safe(json.dumps(value, ensure_ascii=False).translate(_JSON_SCRIPT_ESCAPES))
 
 
 @register.simple_tag
@@ -36,4 +52,6 @@ def vue_starter():
         ret["vv_locale"] = vv_locale[lang]
     except KeyError:
         pass
+    else:
+        ret["vv_locale_json"] = _js_json(ret["vv_locale"])
     return ret

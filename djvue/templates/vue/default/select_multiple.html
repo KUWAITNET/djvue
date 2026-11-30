@@ -8,7 +8,7 @@
                      tag="div" class="form-group">
   {% if field.label %}
     <label {% if style.hide_label %}class="sr-only"{% endif %}>
-      {{ field.label }}
+      <span v-pre>{{ field.label }}</span>
     </label>
   {% endif %}
 
@@ -25,7 +25,7 @@
         {% elif select.end_option_group %}
           </optgroup>
         {% else %}
-          <option value="{{ select.value }}" {% if select.value|as_string in field.value|as_list_of_strings %}selected{% endif %} {% if select.disabled %}disabled{% endif %}>{{ select.display_text }}</option>
+          <option v-pre value="{{ select.value }}" {% if select.value|as_string in field.value|as_list_of_strings %}selected{% endif %} {% if select.disabled %}disabled{% endif %}>{{ select.display_text }}</option>
         {% endif %}
     {% empty %}
         <option>{{ no_items }}</option>
@@ -35,6 +35,6 @@
     <span class="help-block text-danger" v-for="error in errors" :key="error">{( error )}</span>
 
     {% if field.help_text %}
-        <span class="help-block">{{ field.help_text|safe }}</span>
+        <span class="help-block" v-pre>{{ field.help_text|safe }}</span>
     {% endif %}
 </validation-provider>
