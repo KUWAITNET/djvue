@@ -52,7 +52,7 @@ class ProfileSerializer(serializers.ModelSerializer):
     )
     password2 = serializers.CharField(write_only=True, style={"input_type": "password"})
     multiple_file = ListFileField(required=True)
-    multiple_pdf = ListFileField(style={"upload_url": reverse_lazy("example:pdf_upload")})
+    multiple_pdf = ListFileField(write_only=True, style={"upload_url": reverse_lazy("example:pdf_upload")})
     file = FileField(required=True, style={"upload_url": reverse_lazy("example:pdf_upload")})
     # cv = FileField(required=True, style={"upload_url": reverse_lazy("example:pdf_upload")})
     # file = FileField(required=True)
@@ -81,7 +81,8 @@ class ProfileSerializer(serializers.ModelSerializer):
             "working_place"
         )  # not required, added only for example purpose
         user_file = validated_data.pop("file", None)
-        user_multiple_file = validated_data.pop("multiple_file", None)
+        user_multiple_file = validated_data.pop("multiple_file", None) or []
+        user_multiple_file += validated_data.pop("multiple_pdf", None) or []
         profile = Profile(**validated_data)
         profile.save()
         # # fetch the file from temporary dir
@@ -90,7 +91,7 @@ class ProfileSerializer(serializers.ModelSerializer):
         ):
             with open(user_file["path"], "rb") as f:
                 profile.file.save(user_file["filename"], f)
-        if user_multiple_file is not None and all(
+        if user_multiple_file and all(
             [a_file.get("path", False) and a_file.get("filename", False) for a_file in user_multiple_file]
         ):
             for a_file in user_multiple_file:
