@@ -1,7 +1,9 @@
+import os
+
 from rest_framework.fields import DictField, ListField
 from rest_framework.settings import api_settings
 
-from .validators import RequiredFileValidator
+from .validators import RequiredFileValidator, validate_uploaded_path
 
 
 class FileFieldMixin:
@@ -13,6 +15,18 @@ class FileFieldMixin:
         if "base_template" not in kwargs["style"]:
             kwargs["style"]["base_template"] = self.base_template
         super().__init__(**kwargs)
+
+    def to_internal_value(self, data):
+        value = super().to_internal_value(data)
+        for item in value if isinstance(value, list) else [value]:
+            if not isinstance(item, dict):
+                continue
+            if item.get("path"):
+                validate_uploaded_path(item["path"])
+            if isinstance(item.get("filename"), str):
+                # keep only the base name: "../../x.pdf" -> "x.pdf"
+                item["filename"] = os.path.basename(item["filename"].replace("\\", "/"))
+        return value
 
     def to_representation(self, value):
         if not value:

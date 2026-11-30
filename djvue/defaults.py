@@ -49,3 +49,7 @@ def upload_denied_content_types():
 def upload_dir():
     return os.path.join(settings.MEDIA_ROOT, _get("DJVUE_UPLOAD_DIR", UPLOAD_DIR))
 
+
+def file_path_root():
+    """Directory that FileField / ListFileField "path" values must stay inside."""
+    return _get("DJVUE_FILE_PATH_ROOT", settings.MEDIA_ROOT)

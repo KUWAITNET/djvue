@@ -50,3 +50,18 @@ class UploadedFileValidator:
         if ext in _normalize_extensions(defaults.upload_denied_extensions()) or content_type in denied_types:
             raise ValidationError(_("This file type is not allowed."))
 
+
+def validate_uploaded_path(path):
+    """
+    Reject a client supplied "path" that points outside DJVUE_FILE_PATH_ROOT
+    (MEDIA_ROOT by default). The upload view returns absolute paths in the
+    upload directory; without this check a client could send any server path
+    (e.g. /etc/passwd or ../../settings.py) and have the consuming serializer
+    open it. Relative paths (storage keys) are resolved against the root too.
+    """
+    if not isinstance(path, str) or "\x00" in path:
+        raise ValidationError(_("Invalid file path."))
+    root = os.path.realpath(defaults.file_path_root() or os.curdir)
+    resolved = os.path.realpath(os.path.join(root, path))
+    if os.path.commonpath([root, resolved]) != root:
+        raise ValidationError(_("Invalid file path."))
