@@ -1,7 +1,5 @@
 # -*- coding: utf-8 -*-
-from __future__ import unicode_literals, absolute_import
-
-from django.urls import path, include
+from django.urls import path
 from .views import LoginView, ProfileView, PDFUploadView
 
 app_name = "example"
