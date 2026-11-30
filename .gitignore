@@ -48,3 +48,4 @@ docs/_build
 
 media/*
 db.sqlite3
+.pytest_cache
