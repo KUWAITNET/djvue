@@ -13,8 +13,9 @@ The trade-off made is getting rid of `Django Forms <https://docs.djangoproject.c
 Requirements
 ============
 
-* `Django <https://www.djangoproject.com/>`__ (2.2+)
-* `DRF <https://www.django-rest-framework.org>`_
+* Python 3.9 - 3.14
+* `Django <https://www.djangoproject.com/>`__ 3.2 - 6.1
+* `DRF <https://www.django-rest-framework.org>`_ 3.11.1+ (pip picks the release that matches your Django)
 
 For the form validation and submission:
 
@@ -63,7 +64,6 @@ If there are files to be uploaded via forms, it's required to include ``djvue.ur
 
 .. code-block:: python
 
-    # For Django >= 2.2
     urlpatterns += [
         path('', include('djvue.urls'))
     ]
@@ -578,6 +578,44 @@ This file must contain a dictionary that matches the language codes defined in  
             }
         },
     }
+
+
+Upload security settings
+------------------------
+
+All settings are optional; the defaults below apply when they are not set.
+
+.. code-block:: python
+
+    # Maximum size of a file posted to the upload view (bytes). None disables the check.
+    DJVUE_UPLOAD_MAX_SIZE = 25 * 1024 * 1024
+
+    # Only these extensions are accepted. None (default) accepts anything not denied.
+    DJVUE_UPLOAD_ALLOWED_EXTENSIONS = None  # e.g. ["pdf", "png", "jpg"]
+
+    # Rejected extensions / declared content types (see djvue.defaults for the full lists:
+    # html, svg, js, php, exe, .htaccess, ...). Setting one replaces the default list.
+    DJVUE_UPLOAD_DENIED_EXTENSIONS = djvue.defaults.UPLOAD_DENIED_EXTENSIONS
+    DJVUE_UPLOAD_DENIED_CONTENT_TYPES = djvue.defaults.UPLOAD_DENIED_CONTENT_TYPES
+
+    # Where the upload view stores files, relative to MEDIA_ROOT.
+    DJVUE_UPLOAD_DIR = "tmp/uploaded_files"
+
+    # FileField / ListFileField reject any submitted "path" that resolves outside
+    # this directory (symlinks included). Defaults to MEDIA_ROOT; set it to the
+    # upload directory for the strictest check.
+    DJVUE_FILE_PATH_ROOT = MEDIA_ROOT
+
+Notes:
+
+* The upload view uses your ``REST_FRAMEWORK`` default permission and authentication
+  classes. Subclass ``FileUploadView`` and set ``permission_classes`` if uploads must
+  not be public. With ``SessionAuthentication``, logged-in uploads require the CSRF
+  token, which ``djVueMixin`` sends.
+* The view stores files under ``MEDIA_ROOT`` with random names and ``0600`` permissions
+  but never deletes them; clean the upload directory periodically.
+* When consuming a submitted file, read it from the validated ``path`` only (the field
+  has already checked it), never from raw request data.
 
 
 =====
