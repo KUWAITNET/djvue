@@ -27,7 +27,8 @@ def _js_json(value):
 
 @register.simple_tag
 def render_vue_field(field, style=None, template_pack="vue/default/"):
-    style = {} if style is None else style
+    # copy: the caller's dict (e.g. the parent fieldset style) must not change
+    style = {} if style is None else dict(style)
     if template_pack:
         style["template_pack"] = template_pack
     renderer = style.get("renderer", HTMLFormRenderer())
