@@ -99,11 +99,14 @@ let djVueMixin = {
         // if errors[formsetItem] is object, means
         // the error is fieldset related and not for
         // the formsets, so skip it quickly
-        if (errors.hasOwnProperty(formsetItem)) {
+        if (errors.hasOwnProperty(formsetItem) && _.isArray(errors[formsetItem]) && this.$refs[formsetItem]) {
           let formsetErrors = errors[formsetItem]
 
           // append index to each field name
           formsetErrors.forEach((item, index) => {
+            if (!_.isPlainObject(item)) {
+              return
+            }
             Object.keys(item).map((key) => {
               if (!errorKeys.includes(key)) {
                 item[`${key}-${index}`] = item[key]
